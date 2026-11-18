@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Manage drivers · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">DELIVERY TEAM</p>
+    <h1>Drivers <span class="section-count">{{ driver_pagination.total }}</span><span class="accent-dot">.</span></h1>
+    <p class="muted">Create and manage driver accounts.</p>
+  </div>
+  <div class="action-row">
+    <a class="button button-dark" href="{{ url_for('admin_new_driver') }}">Add driver <span>+</span></a>
+  </div>
+</section>
+
+{% if drivers %}
+  <div class="table-wrap">
+    <table class="data-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Name <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Email <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Status <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for driver in drivers %}
+          <tr>
+            <td data-sort-value="{{ driver.name }}">{{ driver.name }}</td>
+            <td data-sort-value="{{ driver.email }}">{{ driver.email }}</td>
+            <td data-sort-value="{{ 'enabled' if driver.is_enabled else 'disabled' }}"><span class="shop-status-tag {{ 'shop-status-enabled' if driver.is_enabled else 'shop-status-disabled' }}">{{ "Enabled" if driver.is_enabled else "Disabled" }}</span></td>
+            <td>
+              <div class="action-row">
+                <a class="button button-outline" href="{{ url_for('edit_user', user_id=driver.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('toggle_user_status', user_id=driver.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="button button-outline" type="submit">{{ "Disable" if driver.is_enabled else "Enable" }}</button>
+                </form>
+                <form method="post" action="{{ url_for('delete_user', user_id=driver.id) }}"
+                      data-confirm="Delete {{ driver.name }}? This cannot be undone.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="button button-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if driver_pagination.pages > 1 %}
+    <nav class="pagination" aria-label="Driver pages">
+      {% if driver_pagination.previous_url %}
+        <a class="button button-outline" href="{{ driver_pagination.previous_url }}">Previous</a>
+      {% endif %}
+      <span>Page {{ driver_pagination.page }} of {{ driver_pagination.pages }}</span>
+      {% if driver_pagination.next_url %}
+        <a class="button button-outline" href="{{ driver_pagination.next_url }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state"><h3>No drivers yet.</h3><p>Create a driver account to add one to the delivery team.</p></div>
+{% endif %}
+{% endblock %}

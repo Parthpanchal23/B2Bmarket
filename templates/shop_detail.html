@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ shop.name }} · Market Lane{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('marketplace') }}">← Back to marketplace</a>
+<section class="shop-detail-hero">
+  {% if shop.banner_url %}
+    <img class="shop-detail-banner" src="{{ shop.banner_url }}" alt="{{ shop.name }} banner">
+  {% else %}
+    <div class="shop-detail-banner banner-placeholder"><span>{{ shop.name[:1] }}</span></div>
+  {% endif %}
+  <div class="shop-detail-copy">
+    {% if shop.logo_url %}
+      <img class="shop-logo shop-logo-large" src="{{ shop.logo_url }}" alt="{{ shop.name }} logo">
+    {% else %}
+      <span class="shop-logo shop-logo-large logo-placeholder">{{ shop.name[:1] }}</span>
+    {% endif %}
+    <p class="eyebrow">INDEPENDENT SHOP</p>
+    <h1>{{ shop.name }}<span class="accent-dot">.</span></h1>
+    {% if not shop.is_enabled %}<span class="shop-status-tag shop-status-disabled">Disabled</span>{% endif %}
+    <p class="shop-detail-owner">{% if shop.vendor_name %}by {{ shop.vendor_name }}{% else %}Independent shop{% endif %}</p>
+    <p class="shop-detail-description">{{ shop.description or "A local shop with something special to share." }}</p>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <div><p class="eyebrow">FROM THIS SHOP</p><h2>Products to love</h2></div>
+    <span class="section-count">{{ products|length }} products</span>
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <a class="product-card-link" href="{{ url_for('product_detail', product_id=product.id) }}">
+          <article class="product-card{% if not product.is_available %} product-card-unavailable{% endif %}">
+            <div class="product-image-wrap">
+              {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+                <div class="product-placeholder placeholder-{{ loop.index0 % 5 }}"><span>{{ product.category[:1] }}</span></div>
+              {% endif %}
+              <span class="product-category">{{ product.category }}</span>
+              <span class="availability-tag product-status-tag {{ 'availability-available' if product.is_available else 'availability-unavailable' }}">{{ "Available" if product.is_available else "Unavailable" }}</span>
+            </div>
+            <div class="product-copy">
+              <h3>{{ product.name }}</h3>
+              <p class="product-description">{{ product.description or "Made with care, ready to find a new home." }}</p>
+              <strong class="product-price">${{ '%.2f'|format(product.price_cents / 100) }}</strong>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><span>✦</span><h3>No products just yet.</h3><p>Check back soon for new finds from this shop.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

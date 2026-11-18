@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in · Market Lane{% endblock %}
+{% block main_class %}auth-wrap{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">WELCOME TO MARKET LANE</p>
+  <h1>Good things, close by.</h1>
+  <p class="muted">Log in to explore independent shops and local finds.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Email address
+      <input type="email" name="email" autocomplete="email" maxlength="254" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="button button-dark button-full" type="submit">Log in <span>→</span></button>
+  </form>
+  <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</section>
+{% endblock %}

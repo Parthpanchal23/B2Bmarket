@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Manage products · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">WHAT’S ON THE SHELVES</p>
+    <h1>Products <span class="section-count">{{ product_pagination.total }}</span><span class="accent-dot">.</span></h1>
+    <p class="muted">Manage listings and product availability.</p>
+  </div>
+  <div class="action-row">
+    <a class="button button-outline" href="{{ url_for('export_products_pdf') }}">Export PDF</a>
+    <a class="button button-dark" href="{{ url_for('new_product') }}">Add product <span>+</span></a>
+  </div>
+</section>
+
+{% if products %}
+  <div class="table-wrap">
+    <table class="data-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Product <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Shop <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Category <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Availability <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="number"><button class="table-sort-button" type="button">Price <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr class="{% if not product.is_available %}product-row-unavailable{% endif %}">
+            <td data-sort-value="{{ product.name }}">
+              {% if product.image_url %}<img class="table-product-image" src="{{ product.image_url }}" alt="">
+              {% else %}<span class="table-product-placeholder">{{ product.category[:1] }}</span>{% endif %}
+              <a class="manage-product-link" href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+            </td>
+            <td data-sort-value="{{ product.shop_name }}">{{ product.shop_name }}</td>
+            <td data-sort-value="{{ product.category }}">{{ product.category }}</td>
+            <td data-sort-value="{{ 'available' if product.is_available else 'unavailable' }}"><span class="availability-tag {{ 'availability-available' if product.is_available else 'availability-unavailable' }}">{{ "Available" if product.is_available else "Unavailable" }}</span></td>
+            <td data-sort-value="{{ product.price_cents }}">${{ '%.2f'|format(product.price_cents / 100) }}</td>
+            <td>
+              <div class="action-row">
+                <a class="button button-outline" href="{{ url_for('edit_product', product_id=product.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}"
+                      data-confirm="Delete {{ product.name }}? This cannot be undone.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="button button-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if product_pagination.pages > 1 %}
+    <nav class="pagination" aria-label="Product pages">
+      {% if product_pagination.previous_url %}
+        <a class="button button-outline" href="{{ product_pagination.previous_url }}">Previous</a>
+      {% endif %}
+      <span>Page {{ product_pagination.page }} of {{ product_pagination.pages }}</span>
+      {% if product_pagination.next_url %}
+        <a class="button button-outline" href="{{ product_pagination.next_url }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state"><h3>No products yet.</h3><p>Products added by vendors will appear here.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Marketplace · Market Lane{% endblock %}
+{% block content %}
+<section class="market-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">A LITTLE MORE LOCAL</p>
+    <h1>Good finds.<br><em>Good people.</em></h1>
+    <p>Discover independent makers, neighborhood shops, and thoughtful things made with care.</p>
+    <a class="button button-light" href="#products">Explore products <span>↓</span></a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <img class="hero-illustration" src="{{ url_for('static', filename='market-hero.svg') }}" alt="">
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <div><p class="eyebrow">MEET THE NEIGHBORS</p><h2>Independent shops</h2></div>
+    <span class="section-count">{{ shops|length }} shops</span>
+  </div>
+  {% if shops %}
+    <div class="shop-strip">
+      {% for shop in shops %}
+        <a class="shop-tile-link" href="{{ url_for('shop_detail', shop_id=shop.id) }}">
+          <article class="shop-tile">
+            {% if shop.banner_url %}
+              <img class="shop-banner" src="{{ shop.banner_url }}" alt="{{ shop.name }} banner" loading="lazy">
+            {% else %}
+              <div class="shop-banner banner-placeholder"><span>{{ shop.name[:1] }}</span></div>
+            {% endif %}
+            <div class="shop-tile-copy">
+              <div class="shop-brandline">
+                {% if shop.logo_url %}
+                  <img class="shop-logo" src="{{ shop.logo_url }}" alt="{{ shop.name }} logo" loading="lazy">
+                {% else %}
+                  <span class="shop-logo logo-placeholder">{{ shop.name[:1] }}</span>
+                {% endif %}
+                <div><h3>{{ shop.name }}</h3>{% if shop.vendor_name %}<span>by {{ shop.vendor_name }}</span>{% endif %}</div>
+              </div>
+              <p>{{ shop.description or "A local shop with something special to share." }}</p>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><span>✳</span><h3>The first shops are setting up.</h3><p>Check back soon for local finds and independent makers.</p></div>
+  {% endif %}
+</section>
+
+<section class="section-block" id="products">
+  <div class="section-heading product-section-heading">
+    <div><p class="eyebrow">THOUGHTFULLY PICKED</p><h2>Products to love</h2></div>
+    <span class="section-count" data-product-count>{{ products|length }} products</span>
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <a class="product-card-link" href="{{ url_for('product_detail', product_id=product.id) }}"
+           data-product-card data-product-search="{{ product.name }} {{ product.shop_name }} {{ product.category }} {{ product.description or '' }}">
+          <article class="product-card{% if not product.is_available %} product-card-unavailable{% endif %}">
+            <div class="product-image-wrap">
+              {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+                <div class="product-placeholder placeholder-{{ loop.index0 % 5 }}"><span>{{ product.category[:1] }}</span></div>
+              {% endif %}
+              <span class="product-category">{{ product.category }}</span>
+              <span class="availability-tag product-status-tag {{ 'availability-available' if product.is_available else 'availability-unavailable' }}">{{ "Available" if product.is_available else "Unavailable" }}</span>
+            </div>
+            <div class="product-copy">
+              <p class="product-shop">{{ product.shop_name }}</p>
+              <h3>{{ product.name }}</h3>
+              <p class="product-description">{{ product.description or "Made with care, ready to find a new home." }}</p>
+              <strong class="product-price">${{ '%.2f'|format(product.price_cents / 100) }}</strong>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="empty-state product-search-empty" data-product-search-empty role="status" hidden>
+      <h3>No matching products.</h3>
+      <p>Try a different product name, shop, or category.</p>
+    </div>
+  {% else %}
+    <div class="empty-state"><span>✦</span><h3>Something good is on its way.</h3><p>New products will appear here as shops add them.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

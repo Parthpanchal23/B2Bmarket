@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Your cart · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">YOUR MARKET BAG</p>
+    <h1>Your cart<span class="accent-dot">.</span></h1>
+    <p class="muted">A little collection of things you love.</p>
+  </div>
+  <a class="button button-outline" href="{{ url_for('marketplace') }}">Keep browsing <span>→</span></a>
+</section>
+
+{% if items %}
+  <section class="cart-layout">
+    <div class="cart-items">
+      {% for item in items %}
+        <article class="cart-row">
+          <a class="cart-product-image" href="{{ url_for('product_detail', product_id=item.product_id) }}">
+            {% if item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.name }}">
+            {% else %}
+              <span class="thumb-placeholder">{{ item.category[:1] }}</span>
+            {% endif %}
+          </a>
+          <div class="cart-item-copy">
+            <p class="product-shop">{{ item.shop_name }}</p>
+            <a class="manage-product-link" href="{{ url_for('product_detail', product_id=item.product_id) }}"><strong>{{ item.name }}</strong></a>
+            <span class="availability-tag {{ 'availability-available' if item.is_available and item.is_enabled else 'availability-unavailable' }}">{{ "Available" if item.is_available and item.is_enabled else "Unavailable" }}</span>
+            <span class="cart-unit-price">${{ '%.2f'|format(item.price_cents / 100) }} each</span>
+          </div>
+          {% if item.is_available and item.is_enabled %}
+            <form class="cart-quantity-form" method="post" action="{{ url_for('update_cart_item', product_id=item.product_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label>Qty
+                <input type="number" name="quantity" min="1" max="99" value="{{ item.quantity }}" required>
+              </label>
+              <button class="button button-outline" type="submit">Update</button>
+            </form>
+          {% else %}
+            <p class="unavailable-message">This item or shop is unavailable.</p>
+          {% endif %}
+          <div class="cart-item-total">
+            <strong>${{ '%.2f'|format(item.price_cents * item.quantity / 100) }}</strong>
+            <form method="post" action="{{ url_for('remove_cart_item', product_id=item.product_id) }}"
+                  data-confirm="Remove {{ item.name }} from your cart?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="remove-cart-button" type="submit">Remove</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <aside class="cart-summary">
+      <p class="eyebrow">ORDER SUMMARY</p>
+      <div class="cart-total-line"><span>Subtotal</span><strong>${{ '%.2f'|format(total_cents / 100) }}</strong></div>
+      {% if can_checkout %}
+        <form class="checkout-form" method="post" action="{{ url_for('checkout_cart') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button button-dark" type="submit">Place order</button>
+        </form>
+      {% else %}
+        <p class="unavailable-message">Remove unavailable items before placing your order.</p>
+      {% endif %}
+      <p class="cart-note">Demo checkout records your order and creates an invoice. No payment is processed.</p>
+    </aside>
+  </section>
+{% else %}
+  <div class="empty-state cart-empty"><span>✦</span><h3>Your cart is waiting for a good find.</h3><p>Browse the marketplace and add something you love.</p></div>
+{% endif %}
+{% endblock %}

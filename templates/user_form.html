@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ "Add user" if creating else "Edit user" }} · Market Lane{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">ACCOUNT MANAGEMENT</p>
+  <h1>{{ "Add " ~ account_label if creating else "Edit user" }}<span class="accent-dot">.</span></h1>
+  <p class="muted form-lead">{{ "Create an account." if creating else "Update this account’s details, access level, or password." }}</p>
+  <form method="post" action="{{ action_url }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Name
+      <input type="text" name="name" maxlength="80" value="{{ values.name }}" required>
+    </label>
+    <label>Email
+      <input type="email" name="email" maxlength="254" value="{{ values.email }}" required>
+    </label>
+    {% if fixed_role %}
+      <input type="hidden" name="role" value="{{ values.role }}">
+      <p class="muted">Account type: Driver</p>
+    {% else %}
+      <label>Account type
+        <select name="role" required>
+          {% for role_value, role_label in role_options %}
+            <option value="{{ role_value }}"{% if values.role == role_value %} selected{% endif %}>{{ role_label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>{% if creating %}Password{% else %}New password{% endif %} <span class="label-hint">{% if creating %}Use at least 8 characters with a letter and a number.{% else %}Optional; leave blank to keep the current password. Use at least 8 characters with a letter and a number.{% endif %}</span>
+      <input type="password" name="new_password" autocomplete="new-password"{% if creating %} required{% endif %}>
+    </label>
+    <label>{% if creating %}Confirm password{% else %}Confirm new password{% endif %}
+      <input type="password" name="confirm_password" autocomplete="new-password"{% if creating %} required{% endif %}>
+    </label>
+    <div class="action-row form-actions">
+      <button class="button button-dark" type="submit">{{ "Create " ~ account_label if creating else "Save user" }} <span>→</span></button>
+      <a href="{{ cancel_url }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Market Lane{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header{{ ' site-header-search' if request.endpoint == 'marketplace' else '' }}">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">M</span> Market Lane</a>
+    {% if request.endpoint == 'marketplace' %}
+      <label class="header-search">
+        <span class="visually-hidden">Search products</span>
+        <input type="search" data-product-search-input placeholder="Search products..." autocomplete="off">
+      </label>
+    {% endif %}
+    <nav class="site-nav" aria-label="Main navigation">
+      {% if g.user %}
+        {% if g.user.role == 'admin' %}
+          <a class="{{ 'nav-active' if request.endpoint == 'admin_dashboard' else '' }}" href="{{ url_for('admin_dashboard') }}">Admin</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('admin_shops', 'admin_new_shop', 'edit_shop', 'delete_shop', 'toggle_shop_status') else '' }}" href="{{ url_for('admin_shops') }}">Shops</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('admin_users', 'admin_new_user', 'edit_user', 'delete_user', 'toggle_user_status') else '' }}" href="{{ url_for('admin_users') }}">Users</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('admin_products', 'new_product', 'edit_product', 'delete_product', 'export_products_pdf') else '' }}" href="{{ url_for('admin_products') }}">Products</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('admin_drivers', 'admin_new_driver') else '' }}" href="{{ url_for('admin_drivers') }}">Drivers</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('admin_deliveries', 'assign_order_driver') else '' }}" href="{{ url_for('admin_deliveries') }}">Deliveries</a>
+        {% elif g.user.role == 'driver' %}
+          <a class="{{ 'nav-active' if request.endpoint == 'driver_dashboard' else '' }}" href="{{ url_for('driver_dashboard') }}">Driver home</a>
+          <a class="{{ 'nav-active' if request.endpoint in ('driver_orders', 'update_delivery_status') else '' }}" href="{{ url_for('driver_orders') }}">Manage orders</a>
+          <a class="{{ 'nav-active' if request.endpoint == 'driver_profile' else '' }}" href="{{ url_for('driver_profile') }}">Profile</a>
+        {% else %}
+          <a href="{{ url_for('marketplace') }}">Marketplace</a>
+          <a href="{{ url_for('cart_page') }}">Cart <span class="cart-badge">{{ cart_count }}</span></a>
+          {% if g.user.role in ('vendor', 'shop') %}
+            <a href="{{ url_for('vendor_dashboard') }}">My shop</a>
+            <a class="{{ 'nav-active' if request.endpoint in ('vendor_deliveries', 'assign_order_driver') else '' }}" href="{{ url_for('vendor_deliveries') }}">Deliveries</a>
+          {% endif %}
+        {% endif %}
+        <span class="nav-user">
+          <span class="nav-name">{{ g.user.name }}</span>
+          <span class="role-badge role-{{ g.user.role }}">{% if g.user.role == 'user' %}Shopper{% elif g.user.role == 'shop' %}Shop owner{% else %}{{ g.user.role|title }}{% endif %}</span>
+        </span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="nav-button" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a class="nav-cta" href="{{ url_for('signup') }}">Join the market</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="{% block main_class %}page-wrap{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

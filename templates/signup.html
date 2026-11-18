@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Create account · Market Lane{% endblock %}
+{% block main_class %}auth-wrap{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">FIND YOUR PEOPLE</p>
+  <h1>Come on in.</h1>
+  <p class="muted">Join as a shopper, vendor, or shop owner. Admin accounts must be created by an admin.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Your name
+      <input type="text" name="name" autocomplete="name" maxlength="80" value="{{ values.name }}" required>
+    </label>
+    <label>Email address
+      <input type="email" name="email" autocomplete="email" maxlength="254" value="{{ values.email }}" required>
+    </label>
+    <label>Account type
+      <select name="role" required>
+        <option value="user"{% if values.role == 'user' %} selected{% endif %}>Shopper</option>
+        <option value="vendor"{% if values.role == 'vendor' %} selected{% endif %}>Vendor</option>
+        <option value="shop"{% if values.role == 'shop' %} selected{% endif %}>Shop owner</option>
+        <option value="admin" disabled>Admin (created by an admin)</option>
+      </select>
+    </label>
+    <label>Password <span class="label-hint">8+ characters, include a letter and number</span>
+      <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm_password" autocomplete="new-password" required>
+    </label>
+    <button class="button button-dark button-full" type="submit">Create account <span>→</span></button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

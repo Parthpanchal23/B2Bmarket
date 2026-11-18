@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Market Lane{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">SHOP DETAILS</p>
+  <h1>{{ title }}<span class="accent-dot">.</span></h1>
+  <p class="muted form-lead">Give shoppers a feel for your corner of the market.</p>
+  <form method="post" action="{{ action_url }}" class="form-stack" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Shop name
+      <input type="text" name="name" maxlength="100" value="{{ values.name }}" required>
+    </label>
+    <label>Mobile number <span class="label-hint">Optional; shoppers can tap to call.</span>
+      <input type="tel" name="mobile_number" maxlength="30" value="{{ values.mobile_number }}" placeholder="+1 (555) 123-4567">
+    </label>
+    <label>About the shop
+      <textarea name="description" rows="4" maxlength="1000" placeholder="What makes your shop special?">{{ values.description }}</textarea>
+    </label>
+    {% if current_logo_url|default('') %}
+      <div class="current-image">
+        <img class="shop-logo-preview" src="{{ current_logo_url }}" alt="Current shop logo">
+        <label class="checkbox-label">
+          <input type="checkbox" name="remove_logo" value="1"{% if remove_logo|default(false) %} checked{% endif %}>
+          Remove current logo
+        </label>
+      </div>
+    {% endif %}
+    <label>Upload shop logo <span class="label-hint">Optional; JPG, PNG, GIF, or WEBP up to 5 MB.</span>
+      <input type="file" name="logo_file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp">
+    </label>
+    <label>Or shop logo URL <span class="label-hint">Optional; an uploaded logo replaces this URL.</span>
+      <input type="url" name="logo_url" maxlength="500" value="{{ values.logo_url }}" placeholder="https://example.com/logo.png">
+    </label>
+    <label>Banner image URL <span class="label-hint">Optional; use an http or https image address.</span>
+      <input type="url" name="banner_url" maxlength="500" value="{{ values.banner_url }}" placeholder="https://example.com/banner.jpg">
+    </label>
+    {% if admin_mode %}
+      <label>Shop owner
+        <select name="owner_id">
+          <option value="">No vendor assigned</option>
+          {% for vendor in vendors %}
+            <option value="{{ vendor.id }}"{% if values.owner_id|string == vendor.id|string %} selected{% endif %}>{{ vendor.name }} · {{ vendor.email }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <div class="action-row form-actions">
+      <button class="button button-dark" type="submit">Save shop <span>→</span></button>
+      <a href="{{ url_for('admin_shops') if g.user.role == 'admin' else url_for('vendor_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

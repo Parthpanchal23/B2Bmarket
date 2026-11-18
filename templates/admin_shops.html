@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Manage shops · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">THE STOREFRONT</p>
+    <h1>Shops <span class="section-count">{{ shop_pagination.total }}</span><span class="accent-dot">.</span></h1>
+    <p class="muted">Manage shop details, owners, and storefront access.</p>
+  </div>
+  <div class="action-row">
+    <a class="button button-dark" href="{{ url_for('admin_new_shop') }}">Add shop <span>+</span></a>
+  </div>
+</section>
+
+{% if shops %}
+  <div class="table-wrap">
+    <table class="data-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Shop <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Owner <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Status <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for shop in shops %}
+          <tr>
+            <td data-sort-value="{{ shop.name }}">
+              {% if shop.logo_url %}
+                <img class="table-product-image" src="{{ shop.logo_url }}" alt="">
+              {% elif shop.banner_url %}
+                <img class="table-product-image" src="{{ shop.banner_url }}" alt="">
+              {% else %}
+                <span class="table-product-placeholder">{{ shop.name[:1] }}</span>
+              {% endif %}
+              <a class="manage-product-link" href="{{ url_for('shop_detail', shop_id=shop.id) }}">{{ shop.name }}</a>
+            </td>
+            <td data-sort-value="{{ shop.owner_name or 'No shop owner assigned' }}">{{ shop.owner_name or "No shop owner assigned" }}</td>
+            <td data-sort-value="{{ 'enabled' if shop.is_enabled else 'disabled' }}">
+              <span class="shop-status-tag {{ 'shop-status-enabled' if shop.is_enabled else 'shop-status-disabled' }}">{{ "Enabled" if shop.is_enabled else "Disabled" }}</span>
+            </td>
+            <td>
+              <div class="action-row">
+                <a class="button button-outline" href="{{ url_for('edit_shop', shop_id=shop.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('toggle_shop_status', shop_id=shop.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="button button-outline" type="submit">{{ "Disable" if shop.is_enabled else "Enable" }} shop</button>
+                </form>
+                <form method="post" action="{{ url_for('delete_shop', shop_id=shop.id) }}"
+                      data-confirm="Delete {{ shop.name }} and all its products? This cannot be undone.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="button button-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if shop_pagination.pages > 1 %}
+    <nav class="pagination" aria-label="Shop pages">
+      {% if shop_pagination.previous_url %}
+        <a class="button button-outline" href="{{ shop_pagination.previous_url }}">Previous</a>
+      {% endif %}
+      <span>Page {{ shop_pagination.page }} of {{ shop_pagination.pages }}</span>
+      {% if shop_pagination.next_url %}
+        <a class="button button-outline" href="{{ shop_pagination.next_url }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state"><h3>No shops yet.</h3><p>Add a shop here or invite a vendor to create one.</p></div>
+{% endif %}
+{% endblock %}

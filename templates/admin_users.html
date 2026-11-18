@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Manage users · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">ACCOUNT ACCESS</p>
+    <h1>Users <span class="section-count">{{ user_pagination.total }}</span><span class="accent-dot">.</span></h1>
+    <p class="muted">Manage account details, roles, and access.</p>
+  </div>
+  <div class="action-row">
+    <a class="button button-dark" href="{{ url_for('admin_new_user') }}">Add user <span>+</span></a>
+  </div>
+</section>
+
+{% if users %}
+  <div class="table-wrap">
+    <table class="data-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Name <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Email <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Account type <span aria-hidden="true">↕</span></button></th>
+          <th scope="col" aria-sort="none" data-sort-type="text"><button class="table-sort-button" type="button">Status <span aria-hidden="true">↕</span></button></th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td data-sort-value="{{ user.name }}">{{ user.name }}</td>
+            <td data-sort-value="{{ user.email }}">{{ user.email }}</td>
+            <td data-sort-value="{{ 'Shopper' if user.role == 'user' else 'Vendor' if user.role == 'vendor' else 'Shop owner' if user.role == 'shop' else 'Driver' if user.role == 'driver' else 'Admin' }}">
+              {% if user.role == 'user' %}Shopper
+              {% elif user.role == 'vendor' %}Vendor
+              {% elif user.role == 'shop' %}Shop owner
+              {% elif user.role == 'driver' %}Driver
+              {% else %}Admin{% endif %}
+            </td>
+            <td data-sort-value="{{ 'enabled' if user.is_enabled else 'disabled' }}"><span class="shop-status-tag {{ 'shop-status-enabled' if user.is_enabled else 'shop-status-disabled' }}">{{ "Enabled" if user.is_enabled else "Disabled" }}</span></td>
+            <td>
+              <div class="action-row">
+                <a class="button button-outline" href="{{ url_for('edit_user', user_id=user.id) }}">Edit</a>
+                {% if user.id != g.user.id %}
+                  <form method="post" action="{{ url_for('toggle_user_status', user_id=user.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="button button-outline" type="submit">{{ "Disable" if user.is_enabled else "Enable" }}</button>
+                  </form>
+                  <form method="post" action="{{ url_for('delete_user', user_id=user.id) }}"
+                        data-confirm="Delete {{ user.name }}? This cannot be undone.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="button button-danger" type="submit">Delete</button>
+                  </form>
+                {% else %}
+                  <span class="muted">Current account</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if user_pagination.pages > 1 %}
+    <nav class="pagination" aria-label="User pages">
+      {% if user_pagination.previous_url %}
+        <a class="button button-outline" href="{{ user_pagination.previous_url }}">Previous</a>
+      {% endif %}
+      <span>Page {{ user_pagination.page }} of {{ user_pagination.pages }}</span>
+      {% if user_pagination.next_url %}
+        <a class="button button-outline" href="{{ user_pagination.next_url }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state"><h3>No user accounts yet.</h3><p>Accounts created by shoppers, vendors, and admins will appear here.</p></div>
+{% endif %}
+{% endblock %}

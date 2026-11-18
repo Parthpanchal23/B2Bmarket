@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Driver home · Market Lane{% endblock %}
+{% block content %}
+<div class="driver-dashboard">
+  <section class="driver-welcome">
+    <div class="driver-welcome-copy">
+      <p class="eyebrow">DRIVER PORTAL</p>
+      <h1>Welcome back, {{ g.user.name }}<span class="accent-dot">.</span></h1>
+      <p>Keep your deliveries moving. Your assigned orders and next steps are ready when you are.</p>
+      <div class="action-row driver-welcome-actions">
+        <a class="button button-light" href="{{ url_for('driver_orders') }}">Manage orders <span>→</span></a>
+        <a class="button button-glass" href="{{ url_for('driver_profile') }}">Edit profile</a>
+      </div>
+    </div>
+    <div class="driver-reward-visual" aria-label="Earn 10 percent of each delivered order in virtual coins">
+      <div class="driver-reward-ring">
+        <div class="driver-reward-coin">
+          <strong>10%</strong>
+          <span>COIN REWARD</span>
+        </div>
+      </div>
+      <p>for every completed delivery</p>
+    </div>
+  </section>
+
+  <section class="driver-stat-grid" aria-label="Your delivery statistics">
+    <article class="driver-stat-card">
+      <div class="driver-stat-label"><span class="driver-stat-indicator indicator-active"></span>Active orders</div>
+      <strong>{{ order_count }}</strong>
+      <p>Ready to deliver</p>
+    </article>
+    <article class="driver-stat-card">
+      <div class="driver-stat-label"><span class="driver-stat-indicator indicator-complete"></span>Completed</div>
+      <strong>{{ completed_order_count }}</strong>
+      <p>Successful deliveries</p>
+    </article>
+    <article class="driver-stat-card">
+      <div class="driver-stat-label"><span class="driver-stat-indicator indicator-earned"></span>Coins received</div>
+      <strong>{{ "%.2f"|format(coins_earned / 100) }}</strong>
+      <p>Earned from deliveries</p>
+    </article>
+    <article class="driver-stat-card driver-balance-card">
+      <div class="driver-stat-label"><span class="driver-stat-indicator indicator-balance"></span>Coin balance</div>
+      <strong>{{ "%.2f"|format(coin_balance / 100) }}</strong>
+      <p>Available in your account</p>
+    </article>
+  </section>
+
+  <section class="driver-home-grid">
+    <article class="driver-home-panel">
+      <p class="eyebrow">DELIVERY FLOW</p>
+      <h2>One clear step at a time</h2>
+      <p class="driver-panel-intro">Update each order as it moves from assignment to the customer.</p>
+      <ol class="driver-steps">
+        <li><span>01</span><div><strong>Assigned</strong><small>Review the order in Manage orders.</small></div></li>
+        <li><span>02</span><div><strong>Out for delivery</strong><small>Start the delivery when you head out.</small></div></li>
+        <li><span>03</span><div><strong>Delivered</strong><small>Complete the order and receive its coin reward.</small></div></li>
+      </ol>
+    </article>
+    <aside class="driver-home-panel driver-reward-panel">
+      <span class="driver-reward-stamp" aria-hidden="true">10%</span>
+      <p class="eyebrow">YOUR REWARD</p>
+      <h2>Every delivery adds up.</h2>
+      <p>Mark an order delivered to receive virtual coins worth 10% of its total. Your earnings are added to your balance automatically.</p>
+      <a class="driver-text-link" href="{{ url_for('driver_profile') }}">View your driver profile <span>→</span></a>
+    </aside>
+  </section>
+</div>
+{% endblock %}

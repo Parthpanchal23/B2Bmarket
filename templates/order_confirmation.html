@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Order confirmed · Market Lane{% endblock %}
+{% block content %}
+<section class="form-card order-confirmation">
+  <p class="eyebrow">ORDER COMPLETE</p>
+  <h1>Thank you for your order<span class="accent-dot">.</span></h1>
+  <p class="muted">Order ML-{{ "%06d"|format(order.id) }} has been recorded. No payment was collected in this demo.</p>
+  <div class="delivery-status">
+    <strong>Delivery status:</strong> {{ delivery_status_labels[order.delivery_status] }}
+    {% if order.driver_name %}<span>Driver: {{ order.driver_name }}</span>{% endif %}
+  </div>
+  <div class="order-item-list">
+    {% for item in items %}
+      <div class="order-item">
+        <span>{{ item.quantity }} × {{ item.product_name }}<small>{{ item.shop_name }}</small></span>
+        <strong>${{ "%.2f"|format(item.quantity * item.unit_price_cents / 100) }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="cart-total-line"><span>Total</span><strong>${{ "%.2f"|format(order.total_cents / 100) }}</strong></div>
+  <div class="action-row order-actions">
+    <a class="button button-dark" href="{{ url_for('download_invoice', order_id=order.id) }}">Download invoice PDF</a>
+    <a class="button button-outline" href="{{ url_for('marketplace') }}">Continue shopping</a>
+  </div>
+</section>
+{% endblock %}

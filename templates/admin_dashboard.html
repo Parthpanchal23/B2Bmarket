@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin · Market Lane{% endblock %}
+{% block content %}
+<section class="admin-hero">
+  <div class="admin-hero-copy">
+    <p class="eyebrow">MARKET LANE CONTROL ROOM</p>
+    <h1>Marketplace admin<span class="accent-dot">.</span></h1>
+    <p class="muted">Choose a section to manage marketplace activity.</p>
+  </div>
+  <div class="admin-hero-art" aria-hidden="true">
+    <img src="{{ url_for('static', filename='admin-control.svg') }}" alt="">
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="action-row">
+    <a class="button button-outline" href="{{ url_for('admin_shops') }}">Shops · {{ counts.shops }}</a>
+    <a class="button button-outline" href="{{ url_for('admin_users') }}">Users · {{ counts.users }}</a>
+    <a class="button button-dark" href="{{ url_for('admin_products') }}">Products · {{ counts.products }}</a>
+    <a class="button button-outline" href="{{ url_for('admin_drivers') }}">Drivers · {{ counts.drivers }}</a>
+    <a class="button button-outline" href="{{ url_for('admin_deliveries') }}">Deliveries</a>
+  </div>
+</section>
+{% endblock %}

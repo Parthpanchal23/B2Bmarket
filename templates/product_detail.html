@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · Market Lane{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_products') if g.user.role == 'admin' else url_for('marketplace') }}">← Back to {{ 'products' if g.user.role == 'admin' else 'marketplace' }}</a>
+<section class="product-detail{% if not product.is_available %} product-detail-unavailable{% endif %}">
+  <div class="detail-image">
+    {% if product.image_url %}
+      <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    {% else %}
+      <div class="product-placeholder"><span>{{ product.category[:1] }}</span></div>
+    {% endif %}
+    <span class="product-category">{{ product.category }}</span>
+  </div>
+  <div class="detail-copy">
+    <p class="eyebrow">A FIND FROM {{ product.shop_name|upper }}</p>
+    <h1>{{ product.name }}<span class="accent-dot">.</span></h1>
+    <span class="availability-tag {{ 'availability-available' if product.is_available else 'availability-unavailable' }}">{{ "Available" if product.is_available else "Unavailable" }}</span>
+    {% if not product.is_enabled %}<span class="shop-status-tag shop-status-disabled">Shop disabled</span>{% endif %}
+    <p class="detail-price">${{ '%.2f'|format(product.price_cents / 100) }}</p>
+    <p class="detail-description">{{ product.description or "Made with care, ready to find a new home." }}</p>
+    <div class="detail-shop">
+      {% if product.shop_logo %}
+        <img class="shop-logo" src="{{ product.shop_logo }}" alt="{{ product.shop_name }} logo">
+      {% else %}
+        <span class="shop-logo logo-placeholder">{{ product.shop_name[:1] }}</span>
+      {% endif %}
+      <div>
+        <strong>{{ product.shop_name }}</strong>
+        <span>{% if product.vendor_name %}by {{ product.vendor_name }}{% else %}Independent shop{% endif %}</span>
+        {% if product.shop_mobile_number %}
+          <a class="detail-shop-phone" href="tel:{{ product.shop_mobile_number|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '')|replace('.', '') }}">Call {{ product.shop_mobile_number }}</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if product.is_available and product.is_enabled %}
+      <form class="cart-add-form" method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Quantity
+          <input type="number" name="quantity" min="1" max="99" value="1" data-quantity-input required>
+        </label>
+        <p class="quantity-total">Total price: <strong data-total-price data-unit-price-cents="{{ product.price_cents }}" aria-live="polite" aria-atomic="true">${{ '%.2f'|format(product.price_cents / 100) }}</strong></p>
+        <button class="button button-dark" type="submit">Add to cart <span>+</span></button>
+      </form>
+    {% else %}
+      <p class="unavailable-message">{% if not product.is_enabled %}This shop is currently unavailable.{% else %}This product is currently unavailable.{% endif %}</p>
+    {% endif %}
+    {% if g.user.role == 'admin' or (g.user.role in ('vendor', 'shop') and product.owner_id == g.user.id) %}
+      <a class="button button-dark" href="{{ url_for('edit_product', product_id=product.id) }}">Edit product <span>→</span></a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

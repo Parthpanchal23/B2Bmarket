@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Driver profile · Market Lane{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">DRIVER ACCOUNT</p>
+  <h1>Edit profile<span class="accent-dot">.</span></h1>
+  <p class="muted form-lead">Update your name, email, or password.</p>
+  <p class="form-context"><strong>Virtual coin balance:</strong> {{ "%.2f"|format(coin_balance / 100) }} coins</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Name
+      <input type="text" name="name" maxlength="80" value="{{ values.name }}" required>
+    </label>
+    <label>Email
+      <input type="email" name="email" maxlength="254" value="{{ values.email }}" required>
+    </label>
+    <label>New password <span class="label-hint">Optional; use at least 8 characters with a letter and a number.</span>
+      <input type="password" name="new_password" autocomplete="new-password">
+    </label>
+    <label>Confirm new password
+      <input type="password" name="confirm_password" autocomplete="new-password">
+    </label>
+    <div class="action-row form-actions">
+      <button class="button button-dark" type="submit">Save profile <span>→</span></button>
+      <a href="{{ url_for('driver_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

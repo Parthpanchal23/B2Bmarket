@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My shop · Market Lane{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">YOUR LITTLE CORNER OF THE MARKET</p>
+    <h1>{{ "Shop owner" if g.user.role == "shop" else "Vendor studio" }}<span class="accent-dot">.</span></h1>
+    <p class="muted">Manage your shop and the products shoppers see.</p>
+  </div>
+  <div class="action-row">
+    <a class="button button-outline" href="{{ url_for('marketplace') }}">View marketplace</a>
+    <a class="button button-outline" href="{{ url_for('vendor_deliveries') }}">Deliveries</a>
+    {% if shops %}
+      <a class="button button-dark" href="{{ url_for('vendor_new_shop') }}">Add another shop <span>+</span></a>
+    {% endif %}
+  </div>
+</section>
+
+{% if shops %}
+  {% for shop in shops %}
+  <div class="vendor-shop-block">
+  <section class="manage-shop-card">
+    {% if shop.banner_url %}
+      <img class="manage-shop-banner" src="{{ shop.banner_url }}" alt="{{ shop.name }} banner">
+    {% else %}
+      <div class="manage-shop-banner banner-placeholder"><span>{{ shop.name[:1] }}</span></div>
+    {% endif %}
+    <div class="manage-shop-copy">
+      <div class="shop-manage-identity">
+        {% if shop.logo_url %}
+          <img class="shop-logo shop-logo-large" src="{{ shop.logo_url }}" alt="{{ shop.name }} logo">
+        {% else %}
+          <span class="shop-logo shop-logo-large logo-placeholder">{{ shop.name[:1] }}</span>
+        {% endif %}
+        <div><p class="eyebrow">YOUR SHOP</p><h2>{{ shop.name }}</h2><span class="shop-status-tag {{ 'shop-status-enabled' if shop.is_enabled else 'shop-status-disabled' }}">{{ "Enabled" if shop.is_enabled else "Disabled" }}</span></div>
+      </div>
+      <p class="shop-description">{{ shop.description or "Add a description to tell shoppers about your shop." }}</p>
+      <div class="action-row">
+        <a class="button button-outline" href="{{ url_for('shop_detail', shop_id=shop.id) }}">View shop</a>
+        <a class="button button-outline" href="{{ url_for('edit_shop', shop_id=shop.id) }}">Edit shop</a>
+        <form method="post" action="{{ url_for('delete_shop', shop_id=shop.id) }}"
+              data-confirm="Delete this shop and all of its products? This cannot be undone.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button button-danger" type="submit">Delete shop</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-heading">
+      <div><p class="eyebrow">YOUR CATALOG</p><h2>Products · {{ shop.name }}</h2></div>
+      <div class="action-row">
+        <a class="button button-outline" href="{{ url_for('export_products_pdf', shop_id=shop.id) }}">Export PDF</a>
+        <a class="button button-dark" href="{{ url_for('new_product', shop_id=shop.id) }}">Add product <span>+</span></a>
+      </div>
+    </div>
+    {% set shop_products = products_by_shop.get(shop.id) %}
+    {% if shop_products and shop_products.products %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Product</th><th>Category</th><th>Availability</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for product in shop_products.products %}
+              <tr class="{% if not product.is_available %}product-row-unavailable{% endif %}">
+                <td>
+                  {% if product.image_url %}<img class="table-product-image" src="{{ product.image_url }}" alt="">
+                  {% else %}<span class="table-product-placeholder">{{ product.category[:1] }}</span>{% endif %}
+                  <a class="manage-product-link" href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+                </td>
+                <td>{{ product.category }}</td>
+                <td><span class="availability-tag {{ 'availability-available' if product.is_available else 'availability-unavailable' }}">{{ "Available" if product.is_available else "Unavailable" }}</span></td>
+                <td>${{ '%.2f'|format(product.price_cents / 100) }}</td>
+                <td>
+                  <div class="action-row">
+                    <a class="button button-outline" href="{{ url_for('edit_product', product_id=product.id) }}">Edit</a>
+                    <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}"
+                          data-confirm="Delete {{ product.name }}? This cannot be undone.">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="button button-danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if shop_products.pagination.pages > 1 %}
+        <nav class="pagination" aria-label="Product pages for {{ shop.name }}">
+          {% if shop_products.pagination.previous_url %}
+            <a class="button button-outline" href="{{ shop_products.pagination.previous_url }}">Previous</a>
+          {% endif %}
+          <span>Page {{ shop_products.pagination.page }} of {{ shop_products.pagination.pages }}</span>
+          {% if shop_products.pagination.next_url %}
+            <a class="button button-outline" href="{{ shop_products.pagination.next_url }}">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state"><span>✦</span><h3>This shop has no products yet.</h3><p>Add a product and shoppers will see it in the marketplace.</p></div>
+    {% endif %}
+  </section>
+  </div>
+  {% endfor %}
+{% else %}
+  <section class="setup-card">
+    <span class="setup-icon">✳</span>
+    <p class="eyebrow">READY WHEN YOU ARE</p>
+    <h2>Let’s open your shop.</h2>
+    <p>Share your shop details and banner, then add products for shoppers to discover.</p>
+    <a class="button button-dark" href="{{ url_for('vendor_new_shop') }}">Add shop details <span>→</span></a>
+  </section>
+{% endif %}
+{% endblock %}

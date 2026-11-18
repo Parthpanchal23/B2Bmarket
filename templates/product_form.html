@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Market Lane{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">PRODUCT DETAILS</p>
+  <h1>{{ title }}<span class="accent-dot">.</span></h1>
+  <p class="muted form-lead">Add the details shoppers need to fall in love with it.</p>
+  <form method="post" action="{{ action_url }}" class="form-stack" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if admin_mode or shops|length > 1 %}
+      <label>Shop
+        <select name="shop_id" required>
+          <option value="">Choose a shop</option>
+          {% for shop in shops %}
+            <option value="{{ shop.id }}"{% if values.shop_id|string == shop.id|string %} selected{% endif %}>{{ shop.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% else %}
+      <input type="hidden" name="shop_id" value="{{ shops[0].id }}">
+      <p class="form-context">Shop: <strong>{{ shops[0].name }}</strong></p>
+    {% endif %}
+    <label>Product name
+      <input type="text" name="name" maxlength="100" value="{{ values.name }}" required>
+    </label>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="1000" placeholder="Tell shoppers a little more.">{{ values.description }}</textarea>
+    </label>
+    <div class="form-row">
+      <label>Price
+        <div class="price-input"><span>$</span><input type="number" name="price" min="0.01" max="999999999.99" step="0.01" value="{{ values.price }}" required></div>
+      </label>
+      <label>Category
+        <select name="category" required>
+          {% for category in categories %}
+            <option value="{{ category }}"{% if values.category == category %} selected{% endif %}>{{ category }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Availability
+      <select name="is_available" required>
+        <option value="1"{% if values.is_available|string == '1' %} selected{% endif %}>Available</option>
+        <option value="0"{% if values.is_available|string == '0' %} selected{% endif %}>Unavailable</option>
+      </select>
+    </label>
+    {% if current_image_url|default('') %}
+      <div class="current-image">
+        <img src="{{ current_image_url }}" alt="Current product image">
+        <label class="checkbox-label">
+          <input type="checkbox" name="remove_image" value="1"{% if remove_image|default(false) %} checked{% endif %}>
+          Remove current image
+        </label>
+      </div>
+    {% endif %}
+    <label>Upload product image <span class="label-hint">JPG, PNG, GIF, or WEBP; maximum 5 MB. Uploading replaces the URL image.</span>
+      <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp">
+    </label>
+    <label>Or product image URL <span class="label-hint">Optional; upload takes priority if both are provided.</span>
+      <input type="url" name="image_url" maxlength="500" value="{{ values.image_url }}" placeholder="https://example.com/product.jpg">
+    </label>
+    <div class="action-row form-actions">
+      <button class="button button-dark" type="submit">Save product <span>→</span></button>
+      <a href="{{ url_for('admin_products') if g.user.role == 'admin' else url_for('vendor_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
